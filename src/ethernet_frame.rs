@@ -1,5 +1,7 @@
+use std::fmt::Debug;
 use std::slice;
 
+use itertools::Itertools;
 use zerocopy::byteorder::network_endian::U16;
 
 use crate::cast_packet_from_bytes;
@@ -7,10 +9,16 @@ use crate::cast_packet_from_bytes;
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // Ethernet MAC address
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy)]
 #[repr(C, packed)]
 pub struct MacAddress {
     bytes: [u8; 6],
+}
+
+impl Debug for MacAddress {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.bytes.iter().map(|b| format!("{:02x}", b)).intersperse(":".to_string()).collect::<String>())
+    }
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////

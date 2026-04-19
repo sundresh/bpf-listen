@@ -1,14 +1,22 @@
+use std::fmt::Debug;
 use std::slice;
 
+use itertools::Itertools;
 use zerocopy::byteorder::network_endian::U16;
 
 use crate::cast_packet_from_bytes;
 use crate::ethernet_frame::{EthernetFrameRef, EtherType};
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy)]
 #[repr(C, packed)]
 pub struct IpV4Address {
-    byte: [u8; 4],
+    bytes: [u8; 4],
+}
+
+impl Debug for IpV4Address {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.bytes.iter().map(|b| format!("{}", b)).intersperse(".".to_string()).collect::<String>())
+    }
 }
 
 #[derive(Clone, Copy, Debug)]

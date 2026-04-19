@@ -1,14 +1,24 @@
+use std::fmt::Debug;
 use std::slice;
 
+use bytemuck::cast_slice;
+use itertools::Itertools;
 use zerocopy::byteorder::network_endian::{U16, U32};
 
 use crate::cast_packet_from_bytes;
 use crate::ethernet_frame::{EthernetFrameRef, EtherType};
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy)]
 #[repr(C, packed)]
 pub struct IpV6Address {
-    byte: [u8; 16],
+    bytes: [u8; 16],
+}
+
+impl Debug for IpV6Address {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let shorts = cast_slice::<u8, u16>(&self.bytes);
+        f.write_str(&shorts.iter().map(|s| format!("{:04x}", s)).intersperse(":".to_string()).collect::<String>())
+    }
 }
 
 #[derive(Clone, Copy, Debug)]

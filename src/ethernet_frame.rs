@@ -127,10 +127,12 @@ impl<'a> EthernetFrameRef<'a> {
 
     // TODO: make this a TryFrom implementation.
     pub fn new(bytes: &'a [u8]) -> Option<Self> {
-        let non_vlan_ethernet_frame = cast_packet_from_bytes!(NonVlanEthernetFrame, NonVlanEthernetFrameHeader, bytes)?;
+        let non_vlan_ethernet_frame = unsafe { cast_packet_from_bytes!(NonVlanEthernetFrame, NonVlanEthernetFrameHeader, bytes)? };
         match non_vlan_ethernet_frame.header.ether_type.get() {
-            VlanTpid::CUSTOMER => Some(EthernetFrameRef::SingleTaggedVlanEthernetFrame(cast_packet_from_bytes!(SingleTaggedVlanEthernetFrame, SingleTaggedVlanEthernetFrameHeader, bytes)?)),
-            VlanTpid::SERVICE => Some(EthernetFrameRef::DoubleTaggedVlanEthernetFrame(cast_packet_from_bytes!(DoubleTaggedVlanEthernetFrame, DoubleTaggedVlanEthernetFrameHeader, bytes)?)),
+            VlanTpid::CUSTOMER => Some(EthernetFrameRef::SingleTaggedVlanEthernetFrame(
+                unsafe { cast_packet_from_bytes!(SingleTaggedVlanEthernetFrame, SingleTaggedVlanEthernetFrameHeader, bytes)? })),
+            VlanTpid::SERVICE => Some(EthernetFrameRef::DoubleTaggedVlanEthernetFrame(
+                unsafe { cast_packet_from_bytes!(DoubleTaggedVlanEthernetFrame, DoubleTaggedVlanEthernetFrameHeader, bytes)? })),
             _ => Some(EthernetFrameRef::NonVlanEthernetFrame(non_vlan_ethernet_frame)),
         }
     }

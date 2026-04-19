@@ -2,6 +2,7 @@
 macro_rules! cast_packet_from_bytes {
     ($packet:ty, $header:ty, $bytes:expr) => {
         {
+            crate::util::__require_unsafe();
             let _ = |p: &$packet| (|_: &$header| ())(&p.header);
             let _ = |p: &$packet| (|_: &[u8]| ())(&p.payload);
             if $bytes.len() >= size_of::<$header>() {
@@ -13,3 +14,5 @@ macro_rules! cast_packet_from_bytes {
         }
     }
 }
+
+pub unsafe fn __require_unsafe() { }

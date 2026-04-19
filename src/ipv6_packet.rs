@@ -52,6 +52,6 @@ impl<'a> IpV6PacketRef<'a> {
 
     // TODO: make this a TryFrom implementation.
     pub fn new_from_bytes(bytes: &'a [u8]) -> Option<Self> {
-        Some(IpV6PacketRef::IpV6Packet(cast_packet_from_bytes!(IpV6Packet, IpV6PacketHeader, bytes)?))
+        Some(IpV6PacketRef::IpV6Packet(unsafe { cast_packet_from_bytes!(IpV6Packet, IpV6PacketHeader, bytes)? }))
     }
 }

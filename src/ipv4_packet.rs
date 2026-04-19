@@ -57,6 +57,6 @@ impl<'a> IpV4PacketRef<'a> {
 
     // TODO: make this a TryFrom implementation.
     pub fn new_from_bytes(bytes: &'a [u8]) -> Option<Self> {
-        Some(IpV4PacketRef::IpV4Packet(cast_packet_from_bytes!(IpV4Packet, IpV4PacketHeader, bytes)?))
+        Some(IpV4PacketRef::IpV4Packet(unsafe { cast_packet_from_bytes!(IpV4Packet, IpV4PacketHeader, bytes)? }))
     }
 }

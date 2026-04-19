@@ -91,10 +91,9 @@ fn main() -> io::Result<()> {
             let pkt_len = hdr.bh_caplen as usize;
 
             if pkt_start + pkt_len <= n {
-                let display_len = pkt_len.min(64);
-                let pkt_data = &buf[pkt_start..pkt_start + display_len];
+                let pkt_data = &buf[pkt_start..pkt_start + pkt_len];
 
-                print!("{:4} bytes | first {}: ", hdr.bh_caplen, display_len);
+                print!("{:4} bytes | first {}: ", hdr.bh_caplen, pkt_len);
                 if let Some(ethernet_frame_ref) = EthernetFrameRef::new(pkt_data) {
                     if let Some(ipv4_packet_ref) = IpV4PacketRef::new_from_ethernet_frame(ethernet_frame_ref) {
                         println!("{:?}", ipv4_packet_ref);

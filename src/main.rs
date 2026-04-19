@@ -19,9 +19,10 @@ use crate::ipv6_packet::IpV6PacketRef;
 fn open_bpf() -> io::Result<RawFd> {
     for i in 0..255 {
         let path = format!("/dev/bpf{}", i);
-        let cpath = CString::new(path).unwrap();
+        let cpath = CString::new(path.clone()).unwrap();
         let fd = unsafe { libc::open(cpath.as_ptr(), libc::O_RDONLY) };
         if fd >= 0 {
+            println!("Opened BPF device {}", path);
             return Ok(fd);
         }
     }
@@ -48,10 +49,9 @@ fn bind_interface(fd: RawFd, ifname: &str) ->io::Result<()> {
 fn main() -> io::Result<()> {
     let ifname = std::env::args()
         .nth(1)
-        .unwrap_or_else(|| "en0".to_string());
+        .unwrap_or_else(|| "en1".to_string());
 
     let fd = open_bpf()?;
-    println!("Opened BPF device");
 
     bind_interface(fd, &ifname)?;
     println!("Bound to interface {}", ifname);
@@ -91,7 +91,7 @@ fn main() -> io::Result<()> {
             let pkt_len = hdr.bh_caplen as usize;
 
             if pkt_start + pkt_len <= n {
-                let display_len = pkt_len.min(48);
+                let display_len = pkt_len.min(64);
                 let pkt_data = &buf[pkt_start..pkt_start + display_len];
 
                 print!("{:4} bytes | first {}: ", hdr.bh_caplen, display_len);
